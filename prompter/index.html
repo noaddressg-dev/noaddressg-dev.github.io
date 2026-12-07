@@ -162,6 +162,7 @@ applyOpt();
 function view(v){
  $('shoot').hidden=v!=='shoot';$('v-script').hidden=v!=='script';$('v-files').hidden=v!=='files';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ panel(false);
  if(v==='shoot'){if(!cards.length){msg('먼저 대본을 넣어 주세요');return view('script')}showCard();camIdle()}else camOff();
  if(v==='script')drawScript();if(v==='files')drawFiles();
 }
@@ -245,7 +246,7 @@ function fxUi(){const on=opt.fx&&!fxBad;$('bt').textContent=on?'보정 켬':'보
 for(const k of FXK)$('b-'+k).oninput=e=>{opt[k]=+e.target.value;save('opt',opt);fxUi()};
 $('b-fx').onchange=e=>{opt.fx=e.target.checked;save('opt',opt);fxUi();if(!opt.fx)fxOff();if(opt.q==='4k'&&stream)camOn()};
 $('b-rs').onclick=()=>{Object.assign(opt,FXD);save('opt',opt);fxUi()};
-$('bt').onclick=()=>$('bp').hidden=!$('bp').hidden;$('b-x').onclick=()=>$('bp').hidden=true;
+const panel=o=>{$('bp').hidden=!o;for(const i of['pw','bt','hud'])$(i).hidden=o};$('bt').onclick=()=>panel(true);$('b-x').onclick=()=>panel(false);
 fxUi();
 
 /* ---------- 프롬프터 ---------- */
@@ -280,7 +281,7 @@ const ui=()=>{const b=st!=='idle';$('rec').classList.toggle('on',st==='rec');$('
 let cdT;
 function count(n){if(n===0){$('cd').textContent='';return startRec()}$('cd').textContent=n;cdT=setTimeout(()=>count(n-1),1000)}
 $('rec').onclick=()=>{
- if(st==='idle'&&stream){actx.resume().catch(()=>{});st='count';$('bp').hidden=true;pos=0;put();ui();count(3)}
+ if(st==='idle'&&stream){actx.resume().catch(()=>{});st='count';panel(false);pos=0;put();ui();count(3)}
  else if(st==='count'){clearTimeout(cdT);$('cd').textContent='';st='idle';ui()}
  else if(st==='rec')stopRec();
 };
@@ -293,7 +294,7 @@ async function startRec(){
  try{
   let src=stream;fxTrack=null;
   if(fxLive){fxTrack=$('fx').captureStream(30).getVideoTracks()[0];src=new MediaStream([fxTrack,...stream.getAudioTracks()])}
-  recN=0;rec=new MediaRecorder(src,{mimeType:mime()||undefined,videoBitsPerSecond:is4k()?45e6:20e6,audioBitsPerSecond:192000});
+  recN=0;rec=new MediaRecorder(src,{mimeType:mime()||undefined,videoBitsPerSecond:is4k()?45e6:20e6,audioBitsPerSecond:192000,videoKeyFrameIntervalDuration:2000});
   meta={id:Date.now()+'',card:c.id,seq:cur+1,text:c.text,n,status:'보류',project:$('ti').value.trim(),mime:(rec.mimeType||mime()).split(';')[0],ts:new Date().toISOString(),beauty:!!fxTrack,dur:0};
   rec.ondataavailable=e=>{if(!e.data.size)return;chunks.push(e.data);writes.push(tx('chunks','readwrite',s=>s.add(e.data)).catch(()=>{if(!warned){warned=true;msg('저장 공간이 부족할 수 있어요. 이 문단까지만 찍고 파일을 내보내 주세요.')}}))};
   rec.onstop=finish;rec.onerror=()=>{msg('녹화 중 오류가 났어요');stopRec()};
