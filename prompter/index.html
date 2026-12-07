@@ -42,6 +42,13 @@ ol.cards button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:
 #stage{position:relative;flex:1;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
 #frame{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;max-height:100%;overflow:hidden}
 #cam{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#000}
+#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#bt{position:absolute;left:8px;bottom:20%;background:#000a;padding:0 12px;font-size:14px}
+#bt.on{background:#fff;color:#000}
+#bp{position:absolute;left:8px;right:8px;bottom:8px;max-width:420px;margin:auto;background:#000c;border-radius:16px;padding:8px 14px}
+#bp label{display:grid;grid-template-columns:5em 1fr 2em;align-items:center;gap:8px;min-height:44px;font-size:15px}
+#bp label output{text-align:right;font-variant-numeric:tabular-nums}
+#bp input[type=checkbox]{width:26px;height:26px;accent-color:#fff;justify-self:start}
 #guide{position:absolute;inset:auto 0 0;height:10%;border-top:1px dashed #ffffff80;font-size:13px;color:#ffffffa0;padding:4px 10px;pointer-events:none}
 #pw{position:absolute;top:0;left:0;right:0;height:calc(var(--t) + 11.42em);background:linear-gradient(#000c 0 72%,transparent);display:flex;justify-content:center;font-size:var(--fs,27px);cursor:grab}
 #pb{margin-top:calc(var(--t) + 6px + 1.42em);height:7em;width:min(88%,13.5em);overflow:hidden;-webkit-mask:linear-gradient(#000 0 68%,transparent);mask:linear-gradient(#000 0 68%,transparent)}
@@ -60,7 +67,7 @@ ol.cards button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:
 #rec i{width:54px;height:54px;border-radius:50%;background:var(--red);transition:.15s}
 #rec.on i{width:28px;height:28px;border-radius:6px}
 #cnt{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
-#start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#000;padding:24px;text-align:center}
+#start{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:12px;background:#000;padding:24px;text-align:center}
 #start p{margin:0;max-width:22em;color:var(--mut)}
 #turn{position:fixed;inset:0;background:#000;display:none;place-items:center;font-size:20px;font-weight:700;z-index:9}
 @media(orientation:landscape) and (max-height:500px){#turn{display:grid}}
@@ -95,9 +102,10 @@ input[type=range]{accent-color:#fff;width:100%}
 <nav><button data-v="script" aria-current="page">대본</button><button data-v="shoot">촬영</button><button data-v="files">파일</button></nav>
 </main>
 <section id="shoot" hidden>
- <div id="stage"><div id="frame"><video id="cam" autoplay muted playsinline></video><div id="guide">자막 영역</div><div id="vu"><i></i></div>
+ <div id="stage"><div id="frame"><video id="cam" autoplay muted playsinline></video><canvas id="fx" hidden></canvas><div id="guide">자막 영역</div><div id="vu"><i></i></div>
  <div id="hud"><span id="tm">0:00</span><span id="info"></span></div></div>
- <div id="pw"><div id="pb"><div id="pt"></div></div></div><div id="cd"></div>
+ <div id="pw"><div id="pb"><div id="pt"></div></div></div><div id="cd"></div><button id="bt">보정</button>
+ <div id="bp" hidden><label>보정 사용<input type="checkbox" id="b-fx"></label><label>피부 보정<input type="range" id="b-skin" min="0" max="100"><output></output></label><label>밝기<input type="range" id="b-lum" min="0" max="100"><output></output></label><label>혈색<input type="range" id="b-rosy" min="0" max="100"><output></output></label><div class="row"><button id="b-rs">기본값</button><button class="main" id="b-x">완료</button></div></div>
  <div id="start"><b id="sh">카메라와 마이크를 켭니다</b><p id="sp">권한을 묻는 창이 뜨면 허용을 눌러 주세요.</p><button class="main" id="on">카메라 켜기</button><button id="bk">대본으로 돌아가기</button></div></div>
  <div id="ctl"><div><button id="ex">나가기</button><button id="set">설정</button></div><button id="rec" aria-label="녹화 시작"><i></i></button><div><button id="pr" aria-label="이전 문단">‹</button><span id="cnt"></span><button id="nx" aria-label="다음 문단">›</button></div></div>
 </section>
@@ -107,7 +115,7 @@ input[type=range]{accent-color:#fff;width:100%}
  <label>속도 <span class="row"><input type="range" id="o-cps" min="2" max="10" step=".5"><output id="q-cps" style="flex:none;width:5em"></output></span></label>
  <label>글자 크기<input type="range" id="o-fs" min="20" max="40"></label>
  <label>음성 감도<input type="range" id="o-sens" min="4" max="20"></label>
- <label>화질<select id="o-q"><option value="1080">1080p</option><option value="4k">4K (지원할 때만)</option></select></label>
+ <label>화질<select id="o-q"><option value="1080">1080p</option><option value="4k">4K (보정을 껐을 때만)</option></select></label>
  <p class="mut">글은 촬영 중에도 손으로 밀어 위치를 맞출 수 있습니다.</p>
  <button class="main" id="sdx" style="width:100%">완료</button></dialog>
 <dialog id="rd"><video id="pv" controls playsinline></video><p class="mut" id="ri" style="text-align:center"></p>
@@ -145,9 +153,9 @@ function drawScript(){
 }
 
 /* ---------- 설정 ---------- */
-const opt=Object.assign({mode:'voice',cps:5.5,fs:27,sens:9,q:'1080'},load('opt',{}));
+const opt=Object.assign({mode:'voice',cps:5.5,fs:27,sens:9,q:'1080',fx:true,skin:45,lum:25,rosy:20},load('opt',{}));
 const applyOpt=()=>{document.documentElement.style.setProperty('--fs',opt.fs+'px');$('q-cps').textContent='초당 '+opt.cps+'자'};
-for(const k of['mode','cps','fs','sens','q']){const e=$('o-'+k);e.value=k==='sens'?24-opt.sens:opt[k];e.oninput=()=>{const ch=opt[k];opt[k]=k==='sens'?24-e.value:e.type==='range'?+e.value:e.value;save('opt',opt);applyOpt();if(k==='q'&&ch!==opt.q)camOn()}}
+for(const k of['mode','cps','fs','sens','q']){const e=$('o-'+k);e.value=k==='sens'?24-opt.sens:opt[k];e.oninput=()=>{const ch=opt[k];opt[k]=k==='sens'?24-e.value:e.type==='range'?+e.value:e.value;save('opt',opt);applyOpt();if(k==='q'&&ch!==opt.q&&stream)camOn()}}
 applyOpt();
 
 /* ---------- 화면 전환 ---------- */
@@ -168,7 +176,7 @@ async function camOn(){
  camOff();const my=camReq;
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return camIdle('이 주소에서는 카메라를 쓸 수 없어요','https로 시작하는 주소를 Safari에서 열어 주세요.');
  actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume().catch(()=>{});
- const k4=opt.q==='4k';
+ const k4=is4k();
  try{
   const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:k4?3840:1920},height:{ideal:k4?2160:1080},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   if(my!==camReq){s.getTracks().forEach(t=>t.stop());return}
@@ -178,7 +186,67 @@ async function camOn(){
   $('start').hidden=true;$('rec').disabled=false;lock();navigator.storage?.persist?.().catch(()=>{});
  }catch(e){camIdle('카메라를 켜지 못했어요',e.name==='NotAllowedError'?'Safari 주소창의 페이지 설정에서 카메라와 마이크를 허용해 주세요.':'다른 앱이 카메라를 쓰고 있는지 확인해 주세요. ('+e.name+')')}
 }
-$('cam').onresize=$('cam').onloadedmetadata=()=>{const v=$('cam');$('info').textContent=v.videoWidth+'×'+v.videoHeight+' '+Math.round(stream?.getVideoTracks()[0]?.getSettings().frameRate||0)+'fps'};
+$('cam').onresize=$('cam').onloadedmetadata=()=>{if(fxLive)return;const v=$('cam');$('info').textContent=v.videoWidth+'×'+v.videoHeight+' '+Math.round(stream?.getVideoTracks()[0]?.getSettings().frameRate||0)+'fps'};
+
+/* ---------- 실시간 보정 (WebGL) ---------- */
+let gl,G,fxBad=false,fxLive=false,fxN=0,fxT=0,recN=0,fxTrack;
+function is4k(){return opt.q==='4k'&&!(opt.fx&&!fxBad)}
+function glInit(){
+ const o={alpha:false,antialias:false,depth:false,preserveDrawingBuffer:true};gl=$('fx').getContext('webgl',o);if(!gl)throw Error('webgl');
+ const H='precision highp float;varying vec2 v;uniform sampler2D T,B;uniform vec2 crop,dir;uniform vec3 k;';
+ const sh=(t,c)=>{const x=gl.createShader(t);gl.shaderSource(x,c);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
+ const prog=f=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,H+f));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('link');const u={};for(const n of['T','B','crop','dir','k'])u[n]=gl.getUniformLocation(p,n);return{p,u}};
+ const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
+ const q='vec2 c2(vec2 a){a=(a-.5)*crop+.5;return vec2(a.x,1.-a.y);}';
+ G={src:tex(),a:tex(),b:tex(),fa:gl.createFramebuffer(),fb:gl.createFramebuffer(),w:0,h:0,
+  copy:prog(q+'void main(){gl_FragColor=texture2D(T,c2(v));}'),
+  // 경계를 지키는 흐림: 색 차이가 큰 이웃(윤곽)은 섞지 않음
+  blur:prog('void main(){vec3 c=texture2D(T,v).rgb,s=c;float w=1.;for(int i=-6;i<=6;i++){if(i==0)continue;float x=float(i);vec3 t=texture2D(T,v+dir*x*1.4).rgb;vec3 d=t-c;float g=exp(-x*x/22.)*exp(-dot(d,d)*90.);s+=t*g;w+=g;}gl_FragColor=vec4(s/w,1.);}'),
+  out:prog(q+`void main(){vec3 s=texture2D(T,c2(v)).rgb,b=texture2D(B,v).rgb,d=s-b;
+   float cr=.5+.5*b.r-.4187*b.g-.0813*b.b,cb=.5-.1687*b.r-.3313*b.g+.5*b.b;
+   float m=smoothstep(.515,.55,cr)*(1.-smoothstep(.67,.73,cr))*smoothstep(.27,.33,cb)*(1.-smoothstep(.485,.505,cb));
+   float e=smoothstep(.1,.22,max(abs(d.r),max(abs(d.g),abs(d.b))));
+   vec3 c=mix(s,b+d*.15,m*(1.-e)*k.x);
+   c+=k.y*.55*c*(1.-c);
+   c+=k.z*m*vec3(.1,-.012,.02)*(1.-c.r*.6);
+   gl_FragColor=vec4(clamp(c,0.,1.),1.);}`)};
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+}
+function fxSize(w,h){
+ Object.assign($('fx'),{width:w,height:h});G.w=w;G.h=h;const bw=w>>1,bh=h>>1;
+ for(const[t,f]of[[G.a,G.fa],[G.b,G.fb]]){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,bw,bh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0)}
+}
+function fxDraw(){
+ const v=$('cam'),vw=v.videoWidth,vh=v.videoHeight;if(v.readyState<2||!vw)return;
+ if(!gl)glInit();
+ const h=2*Math.round(Math.min(1920,vh,vw*16/9)/2),w=2*Math.round(h*9/32);
+ if((G.w!==w||G.h!==h)&&st!=='rec'&&st!=='stop')fxSize(w,h);
+ const ar=vw/vh,crop=ar>9/16?[9/16/ar,1]:[1,ar*16/9],bw=G.w>>1,bh=G.h>>1;
+ const go=(p,f,W,H,t,x=0,y=0)=>{gl.useProgram(p.p);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,W,H);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(p.u.T,0);gl.uniform2f(p.u.crop,crop[0],crop[1]);gl.uniform2f(p.u.dir,x,y);
+  if(p===G.out){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.a);gl.uniform1i(p.u.B,1);gl.uniform3f(p.u.k,opt.skin/100,opt.lum/100,opt.rosy/100)}gl.drawArrays(gl.TRIANGLES,0,3)};
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.src);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);
+ go(G.copy,G.fa,bw,bh,G.src);go(G.blur,G.fb,bw,bh,G.a,1/bw,0);go(G.blur,G.fa,bw,bh,G.b,0,1/bh);go(G.out,null,G.w,G.h,G.src);
+ fxLive=true;$('fx').hidden=false;fxN++;if(st==='rec')recN++;
+ const n=performance.now();if(n-fxT>1000){$('info').textContent=G.w+'×'+G.h+' '+Math.round(fxN*1000/(n-fxT))+'fps';fxN=0;fxT=n}
+}
+function fxFail(){fxBad=true;fxLive=false;$('fx').hidden=true;msg('보정을 쓸 수 없어 원본으로 촬영합니다');if(st==='rec')stopRec();fxUi()}
+$('fx').addEventListener('webglcontextlost',fxFail);
+function fxOff(){fxLive=false;$('fx').hidden=true;$('cam').onresize()}
+function fxFrame(){
+ if(stream&&opt.fx&&!fxBad&&!$('shoot').hidden)try{fxDraw()}catch(e){console.error(e);fxFail()}
+ else if(fxLive)fxOff();
+}
+/* 카메라의 새 프레임마다 한 번만 그림 */
+let vfc=0;
+const onFrame=()=>{vfc=performance.now();fxFrame();$('cam').requestVideoFrameCallback(onFrame)};
+if('requestVideoFrameCallback'in HTMLVideoElement.prototype)$('cam').requestVideoFrameCallback(onFrame);
+const FXK=['skin','lum','rosy'],FXD={skin:45,lum:25,rosy:20};
+function fxUi(){const on=opt.fx&&!fxBad;$('bt').textContent=on?'보정 켬':'보정 끔';$('bt').classList.toggle('on',on);$('b-fx').checked=on;$('b-fx').disabled=fxBad;for(const k of FXK){const e=$('b-'+k);e.value=opt[k];e.disabled=!on;e.nextElementSibling.textContent=opt[k]}}
+for(const k of FXK)$('b-'+k).oninput=e=>{opt[k]=+e.target.value;save('opt',opt);fxUi()};
+$('b-fx').onchange=e=>{opt.fx=e.target.checked;save('opt',opt);fxUi();if(!opt.fx)fxOff();if(opt.q==='4k'&&stream)camOn()};
+$('b-rs').onclick=()=>{Object.assign(opt,FXD);save('opt',opt);fxUi()};
+$('bt').onclick=()=>$('bp').hidden=!$('bp').hidden;$('b-x').onclick=()=>$('bp').hidden=true;
+fxUi();
 
 /* ---------- 프롬프터 ---------- */
 let pos=0,drag=null,floor=-60,heard=0,last=0;
@@ -190,6 +258,7 @@ $('pw').onpointermove=e=>{if(drag===null)return;pos=Math.max(0,Math.min(maxPos()
 $('pw').onpointerup=$('pw').onpointercancel=()=>drag=null;
 function tick(now){
  requestAnimationFrame(tick);const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(now-vfc>500)fxFrame();
  if(!stream||!an)return;
  an.getFloatTimeDomainData(buf);let sum=0,pk=0;for(const x of buf){sum+=x*x;pk=Math.max(pk,Math.abs(x))}
  const db=10*Math.log10(sum/buf.length+1e-9);
@@ -206,12 +275,12 @@ function tick(now){
 requestAnimationFrame(tick);
 
 /* ---------- 녹화 ---------- */
-const mime=()=>[`video/mp4;codecs=avc1.${opt.q==='4k'?'640033':'640028'},mp4a.40.2`,'video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-const ui=()=>{const b=st!=='idle';$('rec').classList.toggle('on',st==='rec');$('rec').setAttribute('aria-label',b?'녹화 정지':'녹화 시작');$('tm').classList.toggle('on',st==='rec');for(const i of['ex','set'])$(i).disabled=b;$('pr').disabled=b||cur===0;$('nx').disabled=b||cur===cards.length-1};
+const mime=()=>[`video/mp4;codecs=avc1.${is4k()?'640033':'640028'},mp4a.40.2`,'video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+const ui=()=>{const b=st!=='idle';$('rec').classList.toggle('on',st==='rec');$('rec').setAttribute('aria-label',b?'녹화 정지':'녹화 시작');$('tm').classList.toggle('on',st==='rec');for(const i of['ex','set','bt'])$(i).disabled=b;$('pr').disabled=b||cur===0;$('nx').disabled=b||cur===cards.length-1};
 let cdT;
 function count(n){if(n===0){$('cd').textContent='';return startRec()}$('cd').textContent=n;cdT=setTimeout(()=>count(n-1),1000)}
 $('rec').onclick=()=>{
- if(st==='idle'&&stream){actx.resume().catch(()=>{});st='count';pos=0;put();ui();count(3)}
+ if(st==='idle'&&stream){actx.resume().catch(()=>{});st='count';$('bp').hidden=true;pos=0;put();ui();count(3)}
  else if(st==='count'){clearTimeout(cdT);$('cd').textContent='';st='idle';ui()}
  else if(st==='rec')stopRec();
 };
@@ -222,8 +291,10 @@ async function startRec(){
  try{await tx('chunks','readwrite',s=>s.clear())}catch{}
  chunks=[];writes=[];warned=false;
  try{
-  rec=new MediaRecorder(stream,{mimeType:mime()||undefined,videoBitsPerSecond:opt.q==='4k'?45e6:20e6,audioBitsPerSecond:192000});
-  meta={id:Date.now()+'',card:c.id,seq:cur+1,text:c.text,n,status:'보류',project:$('ti').value.trim(),mime:(rec.mimeType||mime()).split(';')[0],ts:new Date().toISOString(),dur:0};
+  let src=stream;fxTrack=null;
+  if(fxLive){fxTrack=$('fx').captureStream(30).getVideoTracks()[0];src=new MediaStream([fxTrack,...stream.getAudioTracks()])}
+  recN=0;rec=new MediaRecorder(src,{mimeType:mime()||undefined,videoBitsPerSecond:is4k()?45e6:20e6,audioBitsPerSecond:192000});
+  meta={id:Date.now()+'',card:c.id,seq:cur+1,text:c.text,n,status:'보류',project:$('ti').value.trim(),mime:(rec.mimeType||mime()).split(';')[0],ts:new Date().toISOString(),beauty:!!fxTrack,dur:0};
   rec.ondataavailable=e=>{if(!e.data.size)return;chunks.push(e.data);writes.push(tx('chunks','readwrite',s=>s.add(e.data)).catch(()=>{if(!warned){warned=true;msg('저장 공간이 부족할 수 있어요. 이 문단까지만 찍고 파일을 내보내 주세요.')}}))};
   rec.onstop=finish;rec.onerror=()=>{msg('녹화 중 오류가 났어요');stopRec()};
   rec.start(1000);
@@ -233,7 +304,8 @@ async function startRec(){
 function stopRec(){if(st!=='rec')return;st='stop';meta.dur=(performance.now()-t0)/1000;ui();if(rec.state!=='inactive')rec.stop()}
 async function finish(){
  if(st==='rec'){meta.dur=(performance.now()-t0)/1000}
- st='stop';await Promise.all(writes);
+ st='stop';if(fxTrack){fxTrack.stop();fxTrack=null;if(meta.dur>2&&recN/meta.dur<20)msg('보정 중 화면이 끊겼을 수 있어요. 영상을 확인해 주세요.')}
+ await Promise.all(writes);
  const t={...meta,blob:new Blob(chunks,{type:meta.mime})};chunks=[];
  if(!t.blob.size){msg('녹화된 내용이 없어요. 다시 찍어 주세요.');save('rec',null);st='idle';ui();return}
  await fixSide(t);await keep(t);st='idle';ui();$('tm').textContent='0:00';review(t,true);
@@ -321,7 +393,7 @@ function drawFiles(){
 async function del(l){try{for(const t of l)await tx('takes','readwrite',s=>s.delete(t.id));takes=takes.filter(t=>!l.includes(t))}catch{msg('삭제하지 못했어요')}drawFiles()}
 $('delNG').onclick=()=>{const l=takes.filter(t=>t.status==='NG');if(confirm(`NG 테이크 ${l.length}개를 삭제할까요? 되돌릴 수 없어요.`))del(l)};
 $('shAll').onclick=()=>share(sorted().filter(t=>t.status==='OK').map(file));
-$('shList').onclick=()=>share([new File([JSON.stringify({project:$('ti').value.trim(),ratio:'9:16',takes:sorted().map(t=>({file:name(t),paragraph:t.seq,take:t.n,status:t.status,seconds:+t.dur.toFixed(1),recorded:t.ts,script:t.text}))},null,1)],'takes.json',{type:'application/json'})]);
+$('shList').onclick=()=>share([new File([JSON.stringify({project:$('ti').value.trim(),ratio:'9:16',takes:sorted().map(t=>({file:name(t),paragraph:t.seq,take:t.n,status:t.status,seconds:+t.dur.toFixed(1),recorded:t.ts,beauty:!!t.beauty,script:t.text}))},null,1)],'takes.json',{type:'application/json'})]);
 
 /* ---------- 연결 ---------- */
 document.querySelector('nav').onclick=e=>e.target.dataset.v&&view(e.target.dataset.v);
