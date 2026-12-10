@@ -114,7 +114,7 @@
 | CH | CH_characters.png | ee450caf-8d83-4f1b-a0aa-c041858e7ad2 |
 | K0 | K0_title.png | c54320dc-9416-4c43-979e-7c47df29f668 |
 | K1 | K1_meeting.png | 64114bfe-daca-4dcc-b7d1-6c6ce098a483 |
-| K2 | K2_street.png | f24d103d-5cfa-47b7-a375-abd295bc1d82 (c80e4dab… 원본에서 브랜드 닮은 편의점 간판을 단색으로 수정) |
+| K2 | K2_street.png | d7966da8-99c2-4580-b592-b8f5322e16da (한국 거리 c80e4dab → 간판 수정 f24d103d → 3D 화풍 f60a986e → 흐린 하늘 d7966da8) |
 | K3 | K3_studio.png | 9c934a43-405f-4299-9c8d-ffa58bd837b6 |
 | K4 | K4_team.png | 5875d708-eaa2-46db-9984-933ef2adb4e1 |
 | K5 | K5_shop.png | 7c5cadbb-d551-432a-9f43-baa1e509e762 |
