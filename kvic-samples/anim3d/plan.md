@@ -94,3 +94,16 @@
 - 종이 달력 → 창밖 계절 변화 (깨진 글자 위험 제거)
 - 1년 후 장면에 팀원 4명 모두 등장하도록 명시
 - 첫 미팅에서 투자자가 문을 가리키는 동작, 창업자가 나가는 동작 삭제
+
+## 생성된 이미지 (job ID)
+| ID | 파일 | job |
+|---|---|---|
+| CH | CH_characters.png | ee450caf-8d83-4f1b-a0aa-c041858e7ad2 |
+| K0 | K0_title.png | c54320dc-9416-4c43-979e-7c47df29f668 |
+| K1 | K1_meeting.png | 40555413-2205-4b96-af0a-d0710a7d13e1 |
+| K2 | K2_rain.png | 30d5ff75-8aa5-4253-b2de-556a7ca04ff9 |
+| K3 | K3_studio.png | ef80c9bb-4bb8-451e-b526-49dbe384ee60 |
+| K4 | K4_team.png | 28d5df13-2d8a-4c36-aed9-1c908632abec |
+| K5 | K5_shop.png | 3fdde3f4-e17f-45f1-9cad-dee2b53cf519 |
+| K6 | K6_oneyear.png | ff072cc0-82eb-4a5e-a849-f44e18a141bd |
+| K7 | K7_wide.png | 79c34847-25a7-4823-8d42-323a489c8ec8 |
