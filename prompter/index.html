@@ -8,14 +8,32 @@
 <meta name="theme-color" content="#0b0b0c">
 <title>셀피 프롬프터</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<!-- Astryx (official CDN setup: `npx @astryxdesign/cli template --cdn`, pinned 0.7.24) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@astryxdesign/core@0.7.24/src/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@astryxdesign/core@0.7.24/dist/astryx.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@astryxdesign/theme-neutral@0.7.24/dist/theme.css">
+<script type="importmap">
+{"imports":{
+ "react":"https://esm.sh/react@19.2.0",
+ "react/jsx-runtime":"https://esm.sh/react@19.2.0/jsx-runtime",
+ "react-dom":"https://esm.sh/react-dom@19.2.0",
+ "react-dom/client":"https://esm.sh/react-dom@19.2.0/client",
+ "htm":"https://esm.sh/htm@3.1.1",
+ "@astryxdesign/core":"https://esm.sh/@astryxdesign/core@0.7.24?external=react,react-dom",
+ "@astryxdesign/theme-neutral":"https://esm.sh/@astryxdesign/theme-neutral@0.7.24?external=react,react-dom"
+}}
+</script>
 <style>
 :root{color-scheme:dark;--bg:#0b0b0c;--sf:#1a1a1c;--ln:#343438;--ink:#fff;--mut:#a9a9b0;--red:#ff3b30;--ok:#34c759;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.02em;overflow:hidden}
-button,select,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:12px;background:var(--sf);padding:0 16px;font-weight:600;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.35}
+button:where(:not(.astryx *)),select,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button:where(:not(.astryx *)){min-height:44px;border:0;border-radius:12px;background:var(--sf);padding:0 16px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:where(:not(.astryx *)):disabled{opacity:.35}
 button.main{background:#fff;color:#000}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 main{height:100dvh;display:flex;flex-direction:column}
@@ -89,7 +107,8 @@ input[type=range]{accent-color:#fff;width:100%}
  <input id="ti" aria-label="프로젝트 이름" placeholder="프로젝트 이름">
  <textarea id="sc" aria-label="대본" placeholder="대본을 붙여넣으세요. 빈 줄을 기준으로 문단이 나뉩니다."></textarea>
  <p class="mut" id="sum"></p>
- <button class="main" id="go" style="width:100%">촬영 시작</button>
+ <button class="main" id="go" style="width:100%" hidden>촬영 시작</button>
+ <div class="astryx" id="go-astryx"></div>
  <h2>문단별로 찍기</h2><ol class="cards" id="cards"></ol>
 </section>
 <section class="page" id="v-files" hidden>
@@ -412,4 +431,20 @@ drawScript();
  save('rec',null);drawScript();
 })();
 }
-</script></body></html>
+</script><script type="module">
+// Astryx Button for "촬영 시작". The original #go stays (hidden) as the source of
+// truth: the page script still sets its disabled state and onclick handler.
+import * as React from 'react';
+import {createRoot} from 'react-dom/client';
+import htm from 'htm';
+import {Theme, Button} from '@astryxdesign/core';
+import {neutralTheme} from '@astryxdesign/theme-neutral';
+const h=htm.bind(React.createElement), go=document.getElementById('go');
+function GoButton(){
+  const [off,setOff]=React.useState(go.disabled);
+  React.useEffect(()=>{const o=new MutationObserver(()=>setOff(go.disabled));o.observe(go,{attributes:true,attributeFilter:['disabled']});return()=>o.disconnect()},[]);
+  return h`<${Button} variant="primary" size="lg" width="100%" label="촬영 시작" isDisabled=${off} onClick=${()=>go.click()} />`;
+}
+createRoot(document.getElementById('go-astryx')).render(h`<${Theme} theme=${neutralTheme} mode="dark"><${GoButton} /></${Theme}>`);
+</script>
+</body></html>
